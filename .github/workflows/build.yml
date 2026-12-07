@@ -1,0 +1,35 @@
+name: Build iPad IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP
+        run: unzip -o "*.zip"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Proyek Xcode
+        run: xcodegen generate
+      - name: Compile Aplikasi iPad
+        run: |
+          xcodebuild -project BuzzerDeckX.xcodeproj \
+            -scheme BuzzerDeckX \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Bungkus Jadi 1 File IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BuzzerDeckX.app Payload/
+          zip -qry BuzzerDeckX-iPad.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BuzzerDeckX-iPad-IPA
+          path: BuzzerDeckX-iPad.ipa
