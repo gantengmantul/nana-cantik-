@@ -7,8 +7,20 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak ZIP
-        run: unzip -o "*.zip"
+      - name: Ekstrak ZIP & Perbaiki Kode Swift
+        run: |
+          unzip -o "*.zip"
+          python3 -c '
+          p1 = "Sources/DeckStore.swift"
+          s1 = open(p1).read().replace("WKWebsiteDataStore.removeDataStore(forIdentifier:", "WKWebsiteDataStore.remove(forIdentifier:")
+          open(p1, "w").write(s1)
+
+          p2 = "Sources/ContentView.swift"
+          old = "loadRequest: store.buzzerLoadRequest,"
+          new = "loadRequest: store.buzzerLoadRequest.flatMap { $0.storeId == activeBuzzer.storeId ? ($0.url, $0.nonce) : nil },"
+          s2 = open(p2).read().replace(old, new)
+          open(p2, "w").write(s2)
+          '
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Proyek Xcode
